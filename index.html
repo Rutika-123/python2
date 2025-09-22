@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="chat-container">
+    <div id="chat-box"></div>
+    <div class="input-area">
+        <input type="text" id="user-input" placeholder="Ask Owl AI..." />
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+async function sendMessage() {
+    const inputField = document.getElementById("user-input");
+    const message = inputField.value;
+    if (!message) return;
+
+    // Display user message
+    const chatBox = document.getElementById("chat-box");
+    chatBox.innerHTML += `<div class='user-msg'>You: ${message}</div>`;
+
+    // Send to Flask backend
+    const response = await fetch("/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message: message})
+    });
+    const data = await response.json();
+
+    // Display Owl AI response
+    chatBox.innerHTML += `<div class='owl-msg'>${data.reply}</div>`;
+    inputField.value = "";
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+</script>
+{% endblock %}
